@@ -1234,7 +1234,7 @@
 <li><code>-X warn_default_encoding</code> — <code>EncodingWarning</code> на каждый <code>open()</code> без явного <code>encoding</code> (PEP 597, эквивалент <code>PYTHONWARNDEFAULTENCODING</code>)</li>
 <li><code>-X perf</code> — поддержка Linux perf-профайлера (3.12+, <code>PYTHONPERFSUPPORT</code>)</li>
 <li><code>-X perf_jit</code> — то же + DWARF-аннотации, чтобы perf показывал Python-вызовы через JIT (3.13+, <code>PYTHON_PERF_JIT_SUPPORT</code>)</li>
-<li><code>-X importtime</code> — в 3.13+ дополнительно помечает уже загруженные модули словом <code>cached</code> в логе импортов</li>
+<li><code>-X importtime</code> — построчный лог времени импорта в stderr (имя модуля, self/cumulative микросекунды); маркера <code>cached</code> нет ни в 3.12, ни в 3.13 — попадание в кэш <code>sys.modules</code> просто не создаёт строку</li>
 <li><code>-X cpu_count=N</code> — подменить <code>os.cpu_count()</code> / <code>os.process_cpu_count()</code> / <code>multiprocessing.cpu_count()</code> (3.13+, эквивалент <code>PYTHON_CPU_COUNT</code>)</li>
 <li><code>-X gil=0/1</code> — принудительно включить/выключить GIL в free-threaded сборках (3.13+; env <code>PYTHON_GIL</code>)</li>
 <li><code>-X presite=package.module</code> — импортировать модуль до <code>site</code> и до появления <code>__main__</code> (3.13+, env <code>PYTHON_PRESITE</code>)</li>
@@ -1428,6 +1428,7 @@
 </span><span id="__span-7-38"><a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a><span class="c1"># Что в корне (часто бывает .dockerenv)</span>
 </span><span id="__span-7-39"><a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a><span class="nb">print</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s1">&#39;/.dockerenv&#39;</span><span class="p">))</span>  <span class="c1"># True для Docker</span>
 </span></code></pre></div>
+<p>Логичное продолжение — <strong>лимиты контейнера</strong>, а не только сам факт контейнера: cgroup v2 — <code>cat /sys/fs/cgroup/memory.max</code> (<code>max</code> = без лимита) и <code>cpu.max</code> (<code>100000 100000</code> = квота 1 CPU, период 100 мс); cgroup v1 — <code>/sys/fs/cgroup/memory/memory.limit_in_bytes</code>. Нюанс: <code>os.cpu_count()</code> возвращает ядра хоста и affinity, но <strong>не</strong> учитывает cgroup-квоту <code>cpu.max</code> — для «сколько мы реально можем» читайте лимиты напрямую.</p>
 <p><code>/proc/self/environ</code> — снимок окружения <strong>на момент старта процесса</strong>: не реагирует на изменения <code>os.environ[...] = ...</code> (в отличие от <code>os.environ</code>, который синхронизирован с C-level <code>environ</code>), полезен для аудита «что было в env при запуске».</p>
 <h2 id="10.7">10.7. Audit hooks (PEP 578, Python 3.8+)<a class="headerlink" href="#10.7" title="Permanent link">#</a></h2>
 <p><code>sys.addaudithook(hook)</code> ставит <strong>глобальный перехватчик</strong> для всех «интересных» событий: <code>import</code>, <code>exec</code> (порождается и <code>exec()</code>, и <code>eval()</code>), <code>open</code>, <code>socket.*</code>, <code>subprocess.Popen</code>, <code>compile</code>, <code>code.__new__</code>, и т.д. Полный список событий в <a href="https://peps.python.org/pep-0578/">PEP 578</a>.</p>
@@ -1470,7 +1471,7 @@
 </tr>
 <tr>
 <td><code>import</code></td>
-<td>каждый оператор import</td>
+<td>фактическая загрузка модуля (повторный импорт из кэша <code>sys.modules</code> событие НЕ поднимает)</td>
 <td><code>(module, filename, sys.path, sys.meta_path, sys.path_hooks)</code></td>
 </tr>
 <tr>
@@ -1516,7 +1517,7 @@
 <tr>
 <td><code>sys.addaudithook</code></td>
 <td>установка нового хука</td>
-<td><code>(hook,)</code></td>
+<td><code>()</code> — аргументов нет («raised with no arguments»)</td>
 </tr>
 </tbody>
 </table>

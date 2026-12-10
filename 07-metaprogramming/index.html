@@ -877,6 +877,48 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#7.15" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.15. Пользовательские метаклассы
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.15. Пользовательские метаклассы">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#7.15-chto" class="md-nav__link">
+    <span class="md-ellipsis">
+      Что и когда перехватывается
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7.15-konflikt" class="md-nav__link">
+    <span class="md-ellipsis">
+      Конфликт метаклассов
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7.15-kogda" class="md-nav__link">
+    <span class="md-ellipsis">
+      Когда метакласс не нужен
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1692,6 +1734,48 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#7.15" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.15. Пользовательские метаклассы
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.15. Пользовательские метаклассы">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#7.15-chto" class="md-nav__link">
+    <span class="md-ellipsis">
+      Что и когда перехватывается
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7.15-konflikt" class="md-nav__link">
+    <span class="md-ellipsis">
+      Конфликт метаклассов
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7.15-kogda" class="md-nav__link">
+    <span class="md-ellipsis">
+      Когда метакласс не нужен
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1738,7 +1822,7 @@
 <li><code>result = 42</code> → <code>[IDENTIFIER, ASSIGN, NUMBER]</code>.</li>
 </ul>
 <p><code>.__annotations__['result']</code> → <code>[IDENTIFIER, DOT, IDENTIFIER, LBRACKET, STRING, RBRACKET]</code> — выглядит как обычное чтение словаря.</p>
-<p>⚠️ <strong>Получение аннотаций</strong>: <code>typing.get_type_hints(func)</code> (доступна с Python 3.5) делает правильный резолв строковых аннотаций (PEP 563, <code>from __future__ import annotations</code> — опционально с 3.7), но для функции из примера выше вернёт <code>{}</code> — локальная аннотация <code>result: 42</code> не сохраняется вообще (PEP 526).</p>
+<p>⚠️ <strong>Получение аннотаций</strong>: <code>typing.get_type_hints(func)</code> (доступна с Python 3.5) делает правильный резолв строковых аннотаций (PEP 563 — опционально с 3.7, но отклонён: с 3.14 аннотации ленивы по умолчанию (PEP 649/749, модуль <code>annotationlib</code>), строковые аннотации без <code>__future__</code>-импорта — норма), но для функции из примера выше вернёт <code>{}</code> — локальная аннотация <code>result: 42</code> не сохраняется вообще (PEP 526).</p>
 <h2 id="7.2">7.2. <code>setattr</code>/<code>getattr</code>/<code>delattr</code><a class="headerlink" href="#7.2" title="Permanent link">#</a></h2>
 <p>Три функции для динамической работы с атрибутами:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Динамически получить атрибут объекта</span>
@@ -1950,10 +2034,11 @@
 </span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="n">tree</span> <span class="o">=</span> <span class="nb">compile</span><span class="p">(</span><span class="s2">&quot;x = 1 + 2&quot;</span><span class="p">,</span> <span class="s2">&quot;&lt;s&gt;&quot;</span><span class="p">,</span> <span class="s2">&quot;exec&quot;</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">ast</span><span class="o">.</span><span class="n">PyCF_ONLY_AST</span><span class="p">)</span>
 </span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">tree</span><span class="p">))</span>  <span class="c1"># &lt;class &#39;ast.Module&#39;&gt; — AST, не байт-код, код НЕ выполнен</span>
 </span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># Эквивалент ast.parse, но через compile — для совместимости с флагами</span>
-</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
-</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="c1"># exec/eval могут принимать code object или строку</span>
-</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="n">exec</span><span class="p">(</span><span class="s2">&quot;x = 10; print(x + 5)&quot;</span><span class="p">)</span>   <span class="c1"># 15</span>
-</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="nb">print</span><span class="p">(</span><span class="nb">eval</span><span class="p">(</span><span class="s2">&quot;x * 2&quot;</span><span class="p">))</span>            <span class="c1"># 20 (x уже в globals после exec)</span>
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="c1"># Обратное направление тоже работает: compile(tree, &quot;&lt;s&gt;&quot;, &quot;exec&quot;) — AST -&gt; code object</span>
+</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
+</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># exec/eval могут принимать code object или строку</span>
+</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="n">exec</span><span class="p">(</span><span class="s2">&quot;x = 10; print(x + 5)&quot;</span><span class="p">)</span>   <span class="c1"># 15</span>
+</span><span id="__span-12-19"><a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="nb">print</span><span class="p">(</span><span class="nb">eval</span><span class="p">(</span><span class="s2">&quot;x * 2&quot;</span><span class="p">))</span>            <span class="c1"># 20 (x уже в globals после exec)</span>
 </span></code></pre></div>
 <p><strong>Различие</strong>:</p>
 <ul>
@@ -2347,9 +2432,12 @@
 </span><span id="__span-42-13"><a id="__codelineno-42-13" name="__codelineno-42-13" href="#__codelineno-42-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s1">&#39;Summary&#39;</span><span class="p">])</span>
 </span><span id="__span-42-14"><a id="__codelineno-42-14" name="__codelineno-42-14" href="#__codelineno-42-14"></a>
 </span><span id="__span-42-15"><a id="__codelineno-42-15" name="__codelineno-42-15" href="#__codelineno-42-15"></a><span class="c1"># Entry points (например, плагины для pytest)</span>
-</span><span id="__span-42-16"><a id="__codelineno-42-16" name="__codelineno-42-16" href="#__codelineno-42-16"></a><span class="k">for</span> <span class="n">ep</span> <span class="ow">in</span> <span class="n">entry_points</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="s1">&#39;pytest.plugins&#39;</span><span class="p">):</span>
-</span><span id="__span-42-17"><a id="__codelineno-42-17" name="__codelineno-42-17" href="#__codelineno-42-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">ep</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">ep</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+</span><span id="__span-42-16"><a id="__codelineno-42-16" name="__codelineno-42-16" href="#__codelineno-42-16"></a><span class="k">for</span> <span class="n">ep</span> <span class="ow">in</span> <span class="n">entry_points</span><span class="p">(</span><span class="n">group</span><span class="o">=</span><span class="s1">&#39;pytest11&#39;</span><span class="p">):</span>   <span class="c1"># плагины pytest — группа &#39;pytest11&#39;,</span>
+</span><span id="__span-42-17"><a id="__codelineno-42-17" name="__codelineno-42-17" href="#__codelineno-42-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">ep</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">ep</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>                <span class="c1"># не &#39;pytest.plugins&#39; (той не существует)</span>
 </span></code></pre></div>
+<blockquote>
+<p><strong>→ см. также:</strong> <code>importlib.util.find_spec("name")</code> — проверить наличие модуля (и получить loader/origin), <strong>не выполняя импорт</strong>: возвращает <code>None</code>, если модуля нет, вместо ловли <code>ModuleNotFoundError</code>.</p>
+</blockquote>
 <h2 id="7.13">7.13. <code>ast</code> — разбор исходного кода в AST<a class="headerlink" href="#7.13" title="Permanent link">#</a></h2>
 <p><code>ast</code> — парсер Python, превращает исходник в абстрактное синтаксическое дерево. Используется линтерами, форматерами, антиплагиат-системами.</p>
 <h3 id="7.13-astparse"><code>ast.parse</code> — строка в AST<a class="headerlink" href="#7.13-astparse" title="Permanent link">#</a></h3>
@@ -2837,6 +2925,78 @@
 <code>inspect.signature</code> <strong>в ~110× медленнее</strong> прямого чтения <code>__code__</code> — он строит
 полноценный <code>Signature</code> объект с <code>Parameter</code>'ами, дефолтами, аннотациями.
 На горячих путях DI-фреймворков — кешируйте по <code>f</code>.</p>
+<h2 id="7.15">7.15. Пользовательские метаклассы<a class="headerlink" href="#7.15" title="Permanent link">#</a></h2>
+<p>Метакласс — это класс, экземплярами которого являются классы. Любой <code>class</code>-statement — вызов метакласса: <code>class Foo(Base): ...</code> разворачивается примерно в <code>Foo = Meta("Foo", (Base,), namespace)</code>, где <code>Meta</code> берётся из kwarg <code>metaclass=</code> в теле класса, иначе — метакласс ближайшего из <code>bases</code>, иначе — <code>type</code>. Трёхаргументный <code>type()</code> из 7.5 — ручной вызов дефолтного метакласса. Обещанное в 6.8 «тяжёлое артиллерийское» применение — перехват самого создания класса — выглядит так:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-65-1"><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a><span class="k">class</span> <span class="nc">Tracing</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span>
+</span><span id="__span-65-2"><a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a>    <span class="k">def</span> <span class="fm">__new__</span><span class="p">(</span><span class="n">mcls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">ns</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+</span><span id="__span-65-3"><a id="__codelineno-65-3" name="__codelineno-65-3" href="#__codelineno-65-3"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;создаётся класс </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">; базы: </span><span class="si">{</span><span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="vm">__name__</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">bases</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-65-4"><a id="__codelineno-65-4" name="__codelineno-65-4" href="#__codelineno-65-4"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;в теле: </span><span class="si">{</span><span class="p">[</span><span class="n">k</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">ns</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">&#39;__&#39;</span><span class="p">)]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-65-5"><a id="__codelineno-65-5" name="__codelineno-65-5" href="#__codelineno-65-5"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="n">mcls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">ns</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+</span><span id="__span-65-6"><a id="__codelineno-65-6" name="__codelineno-65-6" href="#__codelineno-65-6"></a>
+</span><span id="__span-65-7"><a id="__codelineno-65-7" name="__codelineno-65-7" href="#__codelineno-65-7"></a><span class="k">class</span> <span class="nc">A</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">Tracing</span><span class="p">):</span>
+</span><span id="__span-65-8"><a id="__codelineno-65-8" name="__codelineno-65-8" href="#__codelineno-65-8"></a>    <span class="n">x</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span id="__span-65-9"><a id="__codelineno-65-9" name="__codelineno-65-9" href="#__codelineno-65-9"></a>
+</span><span id="__span-65-10"><a id="__codelineno-65-10" name="__codelineno-65-10" href="#__codelineno-65-10"></a><span class="c1"># создаётся класс A; базы: []</span>
+</span><span id="__span-65-11"><a id="__codelineno-65-11" name="__codelineno-65-11" href="#__codelineno-65-11"></a><span class="c1"># в теле: [&#39;x&#39;]</span>
+</span></code></pre></div>
+<h3 id="7.15-chto">Что и когда перехватывается<a class="headerlink" href="#7.15-chto" title="Permanent link">#</a></h3>
+<p><code>Meta.__new__</code> выполняется <strong>до</strong> создания класса — последняя точка, где можно менять namespace целиком: поднять ошибку (валидация тела класса), добавить или убрать атрибуты, подменить <code>__slots__</code>. Канонический кейс из 6.8 — подмена <code>__slots__</code> из аннотаций:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-66-1"><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="k">class</span> <span class="nc">Slotted</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span>
+</span><span id="__span-66-2"><a id="__codelineno-66-2" name="__codelineno-66-2" href="#__codelineno-66-2"></a>    <span class="k">def</span> <span class="fm">__new__</span><span class="p">(</span><span class="n">mcls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">ns</span><span class="p">):</span>
+</span><span id="__span-66-3"><a id="__codelineno-66-3" name="__codelineno-66-3" href="#__codelineno-66-3"></a>        <span class="n">anns</span> <span class="o">=</span> <span class="n">ns</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;__annotations__&#39;</span><span class="p">,</span> <span class="p">{})</span>
+</span><span id="__span-66-4"><a id="__codelineno-66-4" name="__codelineno-66-4" href="#__codelineno-66-4"></a>        <span class="k">if</span> <span class="n">anns</span> <span class="ow">and</span> <span class="s1">&#39;__slots__&#39;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ns</span><span class="p">:</span>
+</span><span id="__span-66-5"><a id="__codelineno-66-5" name="__codelineno-66-5" href="#__codelineno-66-5"></a>            <span class="n">ns</span><span class="p">[</span><span class="s1">&#39;__slots__&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">anns</span><span class="p">)</span>     <span class="c1"># подмена ДО type.__new__</span>
+</span><span id="__span-66-6"><a id="__codelineno-66-6" name="__codelineno-66-6" href="#__codelineno-66-6"></a>        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="n">mcls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">ns</span><span class="p">)</span>
+</span><span id="__span-66-7"><a id="__codelineno-66-7" name="__codelineno-66-7" href="#__codelineno-66-7"></a>
+</span><span id="__span-66-8"><a id="__codelineno-66-8" name="__codelineno-66-8" href="#__codelineno-66-8"></a><span class="k">class</span> <span class="nc">Point</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">Slotted</span><span class="p">):</span>
+</span><span id="__span-66-9"><a id="__codelineno-66-9" name="__codelineno-66-9" href="#__codelineno-66-9"></a>    <span class="n">x</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="__span-66-10"><a id="__codelineno-66-10" name="__codelineno-66-10" href="#__codelineno-66-10"></a>    <span class="n">y</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="__span-66-11"><a id="__codelineno-66-11" name="__codelineno-66-11" href="#__codelineno-66-11"></a>
+</span><span id="__span-66-12"><a id="__codelineno-66-12" name="__codelineno-66-12" href="#__codelineno-66-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">Point</span><span class="o">.</span><span class="vm">__slots__</span><span class="p">)</span>      <span class="c1"># (&#39;x&#39;, &#39;y&#39;)</span>
+</span><span id="__span-66-13"><a id="__codelineno-66-13" name="__codelineno-66-13" href="#__codelineno-66-13"></a><span class="n">p</span> <span class="o">=</span> <span class="n">Point</span><span class="p">();</span> <span class="n">p</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="mi">1</span>        <span class="c1"># ок</span>
+</span><span id="__span-66-14"><a id="__codelineno-66-14" name="__codelineno-66-14" href="#__codelineno-66-14"></a><span class="c1"># p.z = 2                   # AttributeError: &#39;Point&#39; object has no attribute &#39;z&#39;</span>
+</span></code></pre></div>
+<p><code>Meta.__init__</code> (и <code>__call__</code>) видят класс <strong>после</strong> создания — там уместны регистрация и патчинг:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-67-1"><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a><span class="n">_PLUGINS</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="__span-67-2"><a id="__codelineno-67-2" name="__codelineno-67-2" href="#__codelineno-67-2"></a>
+</span><span id="__span-67-3"><a id="__codelineno-67-3" name="__codelineno-67-3" href="#__codelineno-67-3"></a><span class="k">class</span> <span class="nc">PluginMeta</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span>
+</span><span id="__span-67-4"><a id="__codelineno-67-4" name="__codelineno-67-4" href="#__codelineno-67-4"></a>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">ns</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+</span><span id="__span-67-5"><a id="__codelineno-67-5" name="__codelineno-67-5" href="#__codelineno-67-5"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">ns</span><span class="p">)</span>
+</span><span id="__span-67-6"><a id="__codelineno-67-6" name="__codelineno-67-6" href="#__codelineno-67-6"></a>        <span class="k">if</span> <span class="s1">&#39;key&#39;</span> <span class="ow">in</span> <span class="n">ns</span><span class="p">:</span>
+</span><span id="__span-67-7"><a id="__codelineno-67-7" name="__codelineno-67-7" href="#__codelineno-67-7"></a>            <span class="n">_PLUGINS</span><span class="p">[</span><span class="n">ns</span><span class="p">[</span><span class="s1">&#39;key&#39;</span><span class="p">]]</span> <span class="o">=</span> <span class="bp">cls</span>
+</span><span id="__span-67-8"><a id="__codelineno-67-8" name="__codelineno-67-8" href="#__codelineno-67-8"></a>
+</span><span id="__span-67-9"><a id="__codelineno-67-9" name="__codelineno-67-9" href="#__codelineno-67-9"></a><span class="k">class</span> <span class="nc">Export</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">PluginMeta</span><span class="p">):</span> <span class="k">pass</span>
+</span><span id="__span-67-10"><a id="__codelineno-67-10" name="__codelineno-67-10" href="#__codelineno-67-10"></a><span class="k">class</span> <span class="nc">ZipExport</span><span class="p">(</span><span class="n">Export</span><span class="p">):</span>
+</span><span id="__span-67-11"><a id="__codelineno-67-11" name="__codelineno-67-11" href="#__codelineno-67-11"></a>    <span class="n">key</span> <span class="o">=</span> <span class="s2">&quot;zip&quot;</span>             <span class="c1"># ZipExport уже зарегистрирован</span>
+</span><span id="__span-67-12"><a id="__codelineno-67-12" name="__codelineno-67-12" href="#__codelineno-67-12"></a>
+</span><span id="__span-67-13"><a id="__codelineno-67-13" name="__codelineno-67-13" href="#__codelineno-67-13"></a><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">_PLUGINS</span><span class="p">))</span>       <span class="c1"># [&#39;zip&#39;]</span>
+</span></code></pre></div>
+<p>Нюанс: kwargs из <code>class</code>-заголовка (<code>class X(Base, key=1)</code>) попадают и в <code>Meta.__new__</code> (через <code>**kw</code>), и в <code>__init_subclass__</code> родителя (PEP 487) — если метакласс их не перехватит, <code>object.__init_subclass__</code> ответит <code>TypeError: ... takes no keyword arguments</code>. Поэтому выше <code>key</code> — обычный атрибут тела класса.</p>
+<p>Для простых реестров достаточно <code>__init_subclass__</code> (6.8) — тот же эффект без слоя метакласса; метакласс оправдан, когда менять нужно именно namespace или сам тип класса.</p>
+<h3 id="7.15-konflikt">Конфликт метаклассов<a class="headerlink" href="#7.15-konflikt" title="Permanent link">#</a></h3>
+<p>При наследовании от нескольких баз их метаклассы должны «сойтись» на самом производном:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-68-1"><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a><span class="k">class</span> <span class="nc">M1</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span> <span class="k">pass</span>
+</span><span id="__span-68-2"><a id="__codelineno-68-2" name="__codelineno-68-2" href="#__codelineno-68-2"></a><span class="k">class</span> <span class="nc">M2</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span> <span class="k">pass</span>
+</span><span id="__span-68-3"><a id="__codelineno-68-3" name="__codelineno-68-3" href="#__codelineno-68-3"></a><span class="k">class</span> <span class="nc">A</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">M1</span><span class="p">):</span> <span class="k">pass</span>
+</span><span id="__span-68-4"><a id="__codelineno-68-4" name="__codelineno-68-4" href="#__codelineno-68-4"></a><span class="k">class</span> <span class="nc">B</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">M2</span><span class="p">):</span> <span class="k">pass</span>
+</span><span id="__span-68-5"><a id="__codelineno-68-5" name="__codelineno-68-5" href="#__codelineno-68-5"></a>
+</span><span id="__span-68-6"><a id="__codelineno-68-6" name="__codelineno-68-6" href="#__codelineno-68-6"></a><span class="k">class</span> <span class="nc">C</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">):</span> <span class="k">pass</span>
+</span><span id="__span-68-7"><a id="__codelineno-68-7" name="__codelineno-68-7" href="#__codelineno-68-7"></a><span class="c1"># TypeError: metaclass conflict: the metaclass of a derived class</span>
+</span><span id="__span-68-8"><a id="__codelineno-68-8" name="__codelineno-68-8" href="#__codelineno-68-8"></a><span class="c1"># must be a (non-strict) subclass of the metaclasses of all its bases</span>
+</span></code></pre></div>
+<p>Интерпретатор ищет метакласс, являющийся (не строгим) подклассом метаклассов <strong>всех</strong> баз; при двух несвязанных кандидатах — ошибка выше. Лечение — общий предок:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-69-1"><a id="__codelineno-69-1" name="__codelineno-69-1" href="#__codelineno-69-1"></a><span class="k">class</span> <span class="nc">M2</span><span class="p">(</span><span class="n">M1</span><span class="p">):</span> <span class="k">pass</span>          <span class="c1"># M2 — подкласс M1</span>
+</span><span id="__span-69-2"><a id="__codelineno-69-2" name="__codelineno-69-2" href="#__codelineno-69-2"></a><span class="k">class</span> <span class="nc">A</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">M1</span><span class="p">):</span> <span class="k">pass</span>
+</span><span id="__span-69-3"><a id="__codelineno-69-3" name="__codelineno-69-3" href="#__codelineno-69-3"></a><span class="k">class</span> <span class="nc">B</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">M2</span><span class="p">):</span> <span class="k">pass</span>
+</span><span id="__span-69-4"><a id="__codelineno-69-4" name="__codelineno-69-4" href="#__codelineno-69-4"></a><span class="k">class</span> <span class="nc">C</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">):</span> <span class="k">pass</span>         <span class="c1"># ок: побеждает более производный M2</span>
+</span></code></pre></div>
+<h3 id="7.15-kogda">Когда метакласс не нужен<a class="headerlink" href="#7.15-kogda" title="Permanent link">#</a></h3>
+<ul>
+<li>реестр подклассов, валидация объявлений, автообёртки методов → <code>__init_subclass__</code> (6.8): обычный метод, без <code>metaclass=</code> у каждого потомка;</li>
+<li>привязка имени → <code>__set_name__</code> (6.3); подмена конкретного атрибута → декоратор;</li>
+<li>«метакласс» из одной функции: <code>metaclass=</code> принимает любой callable с сигнатурой <code>(name, bases, ns)</code> — класс не обязателен.</li>
+</ul>
+<p>Цена — не скорость (класс создаётся один раз), а сложность: лишний слой <code>type.__new__</code> в стеке, совместимость всех метаклассов иерархии, чуть запутаннее отладка. Практический критерий: если задача решается <code>__init_subclass__</code> — это лучший выбор.</p>
 
 
 

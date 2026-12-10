@@ -2335,7 +2335,7 @@
 <tr>
 <td><code>[print(i) for i in range(10)]</code></td>
 <td>29</td>
-<td><code>-3</code> — блок <code>for</code> стал listcomp: перенос+отступ (5 симв.) заменились одним пробелом, скобки <code>[]</code> вернули 2</td>
+<td><code>-3</code> — блок <code>for</code> стал listcomp: перенос+отступ (5 симв.) → один пробел (−4), убран <code>:</code> после <code>range(10)</code> (−1), скобки <code>[]</code> вернули 2 → −4−1+2 = −3</td>
 </tr>
 <tr>
 <td><code>[print(i)for i in range(10)]</code></td>
@@ -3069,7 +3069,7 @@ XOR остаётся <code>!=</code>:</p>
 </tr>
 </tbody>
 </table>
-<p>⚠️ <strong>Исключение</strong>: числа с нулями на конце (например, <code>10**9</code>) в hex переводить <strong>невыгодно</strong> — нули в десятичной системе компактнее, либо их проще свернуть через степень (<code>10**9</code>).</p>
+<p>⚠️ <strong>Исключение</strong>: числа с нулями на конце (например, <code>10**9</code>) в hex выигрыша не дают — для 10⁶…10¹¹ ровно ничья (<code>1000000000</code> и <code>0x3b9aca00</code> — по 10 символов), hex впервые выигрывает на 10¹² (таблица выше); такие числа проще свернуть через степень (<code>10**9</code>).</p>
 <h3 id="eksponentsialnaya">Экспоненциальная форма (<code>e</code>) — лучший способ для больших чисел<a class="headerlink" href="#eksponentsialnaya" title="Permanent link">#</a></h3>
 <p>Если тип <code>float</code> допустим (в условиях <code>range</code>, сравнений <code>x &lt; ...</code>, <code>min</code>, <code>max</code>) — научная нотация:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-48-1"><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a><span class="mi">1000000</span>       <span class="p">(</span><span class="mi">7</span> <span class="n">симв</span><span class="o">.</span><span class="p">)</span>  <span class="err">→</span>  <span class="mf">1e6</span>   <span class="p">(</span><span class="mi">3</span> <span class="n">симв</span><span class="o">.</span><span class="p">)</span>

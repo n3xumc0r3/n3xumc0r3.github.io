@@ -2540,8 +2540,8 @@
 <td>CSPRNG для токенов</td>
 </tr>
 <tr>
-<td>glibc <code>rand()</code></td>
-<td>LCG с <code>a=1103515245</code>, <code>c=12345</code>, <code>m=2**31</code></td>
+<td>glibc <code>rand()</code> (TYPE_0)</td>
+<td>LCG <code>a=1103515245</code>, <code>c=12345</code>, <code>m=2**31</code> — только TYPE_0; дефолтный <code>rand()</code> — аддитивный TYPE_3 (см. E.3)</td>
 <td>Совместимость, скорость</td>
 </tr>
 </tbody>
@@ -2557,7 +2557,7 @@
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="k">yield</span> <span class="n">seed</span>
 </span></code></pre></div>
 <p>Константы <code>a</code>, <code>c</code>, <code>m</code> определяют период и качество. Если <code>m</code> — простое, максимальный период равен <code>m</code>. Если <code>m</code> — степень двойки (<code>2**k</code>) и выполнены условия Халла-Добелла (<code>c</code> нечётное и <code>a ≡ 1 (mod 4)</code>), период — полный, <code>m = 2**k</code>.</p>
-<p><strong>Параметры <code>glibc rand()</code></strong>: <code>a=1103515245</code>, <code>c=12345</code>, <code>m=2**31</code>. Период — <code>2**31</code> (полный по Халлу-Добеллу: <code>c</code> нечётное, <code>a − 1</code> делится на 4). Ужасно для криптографии, посредственно для статистики, но <strong>достаточно для большинства не-критичных задач</strong> — поэтому константы в <code>glibc</code> и остались (это генератор TYPE_0; дефолтный <code>rand()</code> современного glibc — аддитивный TYPE_3, но именно эти константы <code>srandom()</code> использует для инициализации состояния).</p>
+<p><strong>Параметры <code>glibc rand()</code></strong>: <code>a=1103515245</code>, <code>c=12345</code>, <code>m=2**31</code>. Период — <code>2**31</code> (полный по Халлу-Добеллу: <code>c</code> нечётное, <code>a − 1</code> делится на 4). Ужасно для криптографии, посредственно для статистики, но <strong>достаточно для большинства не-критичных задач</strong> — поэтому константы в <code>glibc</code> и остались (это генератор TYPE_0). Дефолтный <code>rand()</code> современного glibc — аддитивный TYPE_3, и инициализируется он иначе: <code>r[0]=seed</code>, далее Леммер-16807 (через Schrage), <code>r[i]=r[i-31]</code>, затем 310 первых выходов отбрасываются — с этими правилами эмуляция совпадает с реальным <code>srand(1); rand()</code> байт в байт (проверено на glibc: 1804289383, 846930886, …). Константы 1103515245/12345 живут только в TYPE_0.</p>
 <h3 id="lcg">Проблемы LCG<a class="headerlink" href="#lcg" title="Permanent link">#</a></h3>
 <ol>
 <li>
@@ -2716,12 +2716,13 @@
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">state</span> <span class="o">=</span> <span class="mh">0x853c49e6748fea9b</span>  <span class="c1"># любое значение</span>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">increment</span> <span class="o">=</span> <span class="mh">0xda3e39cb94b95bdb</span>  <span class="c1"># нечётное</span>
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>        <span class="c1"># LCG-шаг внутри</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>        <span class="n">state</span> <span class="o">=</span> <span class="p">(</span><span class="n">state</span> <span class="o">*</span> <span class="mi">6364136223846793005</span> <span class="o">+</span> <span class="n">increment</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFFFFFFFFFF</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>        <span class="c1"># Перестановка битов (XOR-shifts + rotation)</span>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>        <span class="n">xorshifted</span> <span class="o">=</span> <span class="p">(((</span><span class="n">state</span> <span class="o">&gt;&gt;</span> <span class="mi">18</span><span class="p">)</span> <span class="o">^</span> <span class="n">state</span><span class="p">)</span> <span class="o">&gt;&gt;</span> <span class="mi">27</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>        <span class="n">rot</span> <span class="o">=</span> <span class="p">(</span><span class="n">state</span> <span class="o">&gt;&gt;</span> <span class="mi">59</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>        <span class="k">yield</span> <span class="p">((</span><span class="n">xorshifted</span> <span class="o">&gt;&gt;</span> <span class="n">rot</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">xorshifted</span> <span class="o">&lt;&lt;</span> <span class="p">((</span><span class="o">-</span><span class="n">rot</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">31</span><span class="p">)))</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>        <span class="c1"># LCG-шаг: канонический PCG32 переставляет биты от СТАРОГО состояния</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>        <span class="n">old</span> <span class="o">=</span> <span class="n">state</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>        <span class="n">state</span> <span class="o">=</span> <span class="p">(</span><span class="n">old</span> <span class="o">*</span> <span class="mi">6364136223846793005</span> <span class="o">+</span> <span class="n">increment</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFFFFFFFFFF</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>        <span class="c1"># Перестановка битов (XOR-shifts + rotation) — от old, не от state</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>        <span class="n">xorshifted</span> <span class="o">=</span> <span class="p">(((</span><span class="n">old</span> <span class="o">&gt;&gt;</span> <span class="mi">18</span><span class="p">)</span> <span class="o">^</span> <span class="n">old</span><span class="p">)</span> <span class="o">&gt;&gt;</span> <span class="mi">27</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>        <span class="n">rot</span> <span class="o">=</span> <span class="p">(</span><span class="n">old</span> <span class="o">&gt;&gt;</span> <span class="mi">59</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>        <span class="k">yield</span> <span class="p">((</span><span class="n">xorshifted</span> <span class="o">&gt;&gt;</span> <span class="n">rot</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">xorshifted</span> <span class="o">&lt;&lt;</span> <span class="p">((</span><span class="o">-</span><span class="n">rot</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">31</span><span class="p">)))</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
 </span></code></pre></div>
 <p>PCG32 период <code>2**64</code>, PCG64 — <code>2**128</code>. С 1.17 NumPy использует <strong>PCG64</strong> как генератор по умолчанию (до этого был MT19937), именно из-за лучшего качества при той же скорости.</p>
 <h3 id="prng">Почему регистровые PRNG не криптостойкие<a class="headerlink" href="#prng" title="Permanent link">#</a></h3>
@@ -3335,7 +3336,7 @@
 </tr>
 </tbody>
 </table>
-<p>События смешиваются в input pool: исторически — LFSR-подобное смешивание, в современных ядрах (5.17+) — быстрая некриптографическая хеш-функция (<code>fast_mix</code>). Pool — <strong>4096 бит</strong> (512 байт); исторически пулов было два (<code>input_pool</code> + <code>blocking_pool</code>), после 4.8 остался один input pool.</p>
+<p>События смешиваются в input pool: исторически — LFSR-подобное смешивание, в современных ядрах (5.17+) — быстрая некриптографическая хеш-функция (<code>fast_mix</code>). Pool — <strong>4096 бит</strong> (512 байт); исторически пулов было два (<code>input_pool</code> + <code>blocking_pool</code>); после 4.8 urandom перестал читать blocking pool, но сам пул жил до 5.6 — его читал <code>/dev/random</code> (в один пул всё стало только после удаления blocking pool в 5.6, см. ниже).</p>
 <h3 id="devrandom-vs-devurandom">/dev/random vs /dev/urandom<a class="headerlink" href="#devrandom-vs-devurandom" title="Permanent link">#</a></h3>
 <p><strong>Историческая разница (до Linux 4.8, 2016)</strong>:</p>
 <ul>
@@ -3880,7 +3881,7 @@
 </tr>
 </tbody>
 </table>
-<p>PCG — самый быстрый из качественных PRNG. ChaCha20 (как CSPRNG) сопоставим по скорости с MT19937 (с SIMD-реализацией — быстрее), что объясняет, почему Rust выбрал его как дефолтный thread_rng — для большинства кодов не критично, а CSPRNG-гарантия бесплатна.</p>
+<p>PCG — самый быстрый из качественных PRNG. ChaCha20 (как CSPRNG) сопоставим по скорости с MT19937 (с SIMD-реализацией — быстрее), что объясняет, почему семейство ChaCha — дефолтный thread_rng в Rust (rand 0.8 — ChaCha20, rand 0.9 — ChaCha12 из таблицы E.2) — для большинства кодов не критично, а CSPRNG-гарантия бесплатна.</p>
 <h3 id="4-latency-osurandom-vs-randomrandom">4. Latency <code>os.urandom</code> vs <code>random.random()</code><a class="headerlink" href="#4-latency-osurandom-vs-randomrandom" title="Permanent link">#</a></h3>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="c1"># 1M вызовов:</span>
 </span><span id="__span-41-2"><a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a><span class="n">t_random</span> <span class="o">=</span> <span class="n">timeit</span><span class="o">.</span><span class="n">timeit</span><span class="p">(</span><span class="s1">&#39;random.random()&#39;</span><span class="p">,</span> <span class="nb">globals</span><span class="o">=</span><span class="p">{</span><span class="s1">&#39;random&#39;</span><span class="p">:</span> <span class="n">random</span><span class="p">},</span> <span class="n">number</span><span class="o">=</span><span class="mi">1_000_000</span><span class="p">)</span>
